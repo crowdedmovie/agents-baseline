@@ -55,6 +55,8 @@ Bulk sync updates repositories with a managed `AGENTS.md` by default. Use `-Forc
 
 ## Workflows
 
+Use [`reframe`](skills/reframe/SKILL.md) with a rough description or voice transcript to learn the technical terms for what you mean and get a clearer restatement. Use [`sharpen`](skills/sharpen/SKILL.md) to turn a clear request into a prompt that specifies methods and evidence. Ask for both in sequence to get just the final prompt.
+
 Use `project-setup` when starting a project or revisiting conventions such as the build, release process, feature map, or visual direction. Use `create-verification-skill` and `maintain-verification-skill` for project-local verification procedures based on real runs. Other workflows cover prompt refinement, code walkthroughs, architecture, bug fixes, regression tests, change impact, and recurring mistakes. See [opening a PR](skills/blast-radius/references/opening-a-pr.md) for the review hand-off.
 
 Use [`create-workflow-skill`](skills/create-workflow-skill/SKILL.md) on demand to turn a concrete task or workflow stage into a project-local skill. Use [`maintain-workflow-skill`](skills/maintain-workflow-skill/SKILL.md) to refine an existing skill from feedback and prior use. Both end with a review of the written procedure. You can request execution separately.
@@ -66,5 +68,7 @@ Use [`clean-branches`](skills/clean-branches/SKILL.md) on demand to audit or rem
 The original instructions, scripts, documentation, and skills are available under the [MIT license](LICENSE).
 
 The `architect`, `blast-radius`, `bug-fix`, `correct`, `create-verification-skill`, `how`, `in-your-own-words`, `maintain-verification-skill`, `sharpen`, `tdd`, `teach`, and `why` workflows adapt material from Lauren Tan's pstack 0.15.36. Their upstream copyright and MIT terms are preserved in [`skills/LICENSE`](skills/LICENSE).
+
+The `reframe` workflow adapts [Lauren Tan's pstack 0.15.51](https://github.com/cursor/plugins/blob/ff7fef59d8ac8536d08708e1478b23a7877165bb/pstack/skills/reframe/SKILL.md) under the same MIT terms.
 
 Sync copies both notices alongside the shared skills as `BASELINE-LICENSE` and `PSTACK-LICENSE`. Each target project keeps its own license.
