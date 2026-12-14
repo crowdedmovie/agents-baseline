@@ -53,6 +53,8 @@ With `-Publish`, the script looks up the default branch on the push destination 
 
 Bulk sync updates repositories with a managed `AGENTS.md` by default. Use `-ForceInstall` to include repositories with no `AGENTS.md`. Existing unmarked files are reported as `Needs migration`. Eligibility is checked on the remote branch with `-Publish` and in the local checkout otherwise. Both modes accept `-Claude` to add or refresh the Claude Code copy.
 
+See the [backlog](BACKLOG.md) for the planned GitHub and GitLab distribution workflow.
+
 ## Workflows
 
 Use [`reframe`](skills/reframe/SKILL.md) with a rough description or voice transcript to learn the technical terms for what you mean and get a clearer restatement. Use [`sharpen`](skills/sharpen/SKILL.md) to turn a clear request into a prompt that specifies methods and evidence. Ask for both in sequence to get just the final prompt.
