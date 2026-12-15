@@ -1,6 +1,6 @@
 ---
 name: write-clean-report
-description: "Create, assemble or redesign professional audit reports, information security policies (PSSI), technical documentation, SLA catalogs, continuity and recovery plans (PCA/PRA), or executive summaries. Produce a restrained Word-style PDF via HTML/CSS @page and headless Chromium, an editable native DOCX via python-docx, or both. Use IBM Plex Sans, the Carbon and Anthracite palette, automated checks and page-by-page visual review."
+description: "Create, assemble or redesign professional audit reports, information security policies (PSSI), technical documentation, SLA catalogs, continuity and recovery plans (PCA/PRA), or executive summaries. Produce a restrained Word-style PDF via HTML/CSS @page and headless Chromium, an editable native DOCX via python-docx, or both. Use IBM Plex Sans, the Carbon and Anthracite palette, automated checks and page-by-page review for PDFs and renderable DOCX files."
 disable-model-invocation: true
 ---
 
@@ -12,11 +12,13 @@ Turn Markdown and optional SVG diagrams into reports suitable for screen reading
 
 ### Tools
 
-- **Python 3** for HTML and DOCX generation, French typography and automated checks.
+- **Python 3** for HTML and DOCX generation, language-specific typography and automated checks.
 - **PDF** requires a local headless Chromium browser (Brave, Google Chrome or Microsoft Edge) with CSS `@page` support for `@bottom-left`, `@bottom-right`, `counter(page)`, `counter(pages)` and named landscape pages.
 - **DOCX** requires `python-docx` for native OOXML generation. Never convert PDF or HTML to Word.
 - **IBM Plex Sans** from Google Fonts for PDF (`wght@400;500;600;700` plus italics at `400;600`). Check local availability for DOCX in step 2B.
 - **PNG rendering** for visual review via `pdftoppm` (Poppler), `pypdfium2` or `PyMuPDF` (`fitz`).
+
+Before generation, check which tools are available for the requested formats. For DOCX previews, prefer working Microsoft Word automation, then headless LibreOffice. Skip missing or known-broken tools. Neither office suite is required to produce DOCX.
 
 ### Inputs
 
@@ -72,6 +74,7 @@ For Dark Steel, substitute `#24303C`, `#4A5D70`, `#CBD2D9` and `#F3F5F7`. Keep t
 ### Typography and page layout
 
 - Use `IBM Plex Sans` (400, 500, 600, 700 and italic 400/600). Fall back to `Calibri, "Segoe UI", Arial, sans-serif`.
+- Use the requested report language or infer it from the source. Adapt generated labels, quotation marks, punctuation spacing and number formatting to the language of each passage. Preserve values, units, identifiers, URLs and literal code.
 - In French prose, use guillemets (`« ... »`) instead of straight quotes. Insert a nonbreaking space (`&nbsp;` in HTML or `\u00A0` in DOCX) before `:`, `;`, `?`, `!`, `%` and `»`, and after `«`.
 
 ### PDF page settings
@@ -116,6 +119,8 @@ Use a white background, IBM Plex Sans and the Carbon and Anthracite palette. Res
 
 ### Step 1 - Prepare the Markdown
 
+Before transforming the sources, inventory the expected sections, tables and rows, numeric values with units, and appendices for each deliverable. Track approved edits and redactions separately.
+
 1. Check heading levels (`#`, `##`, `###`). When combining files, prefix subheadings with the parent chapter number to maintain continuous numbering. For example, in chapter 2, `1.` becomes `2.1.` and `1.1.` becomes `2.1.1.`.
 2. Replace em and en dashes with ASCII hyphens, convert straight quotes to guillemets in French prose and remove emoji and unnecessary `---` separators.
 3. For anonymous reports, remove all forbidden references, including school, cohort, candidate, instructor and exam names.
@@ -124,7 +129,7 @@ Use a white background, IBM Plex Sans and the Carbon and Anthracite palette. Res
 
 Write a dedicated Python script such as `build_pdfs.py` in a working directory.
 
-1. Parse Markdown using the bold rules (`render_leadin_item` outside tables and `idx == 0` in data rows). Render inline code as plain text, apply `french_nbsp`, add `<wbr>` after eligible slashes and use `keep-with-next` before tables. Generate the contents from level 1 and 2 headings.
+1. Parse Markdown using the bold rules (`render_leadin_item` outside tables and `idx == 0` in data rows). Render inline code as plain text, apply section 3 typography (`french_nbsp` only for French prose), add `<wbr>` after eligible slashes and use `keep-with-next` before tables. Generate the contents from level 1 and 2 headings.
 2. Assemble the cover, contents, body and optional landscape SVG appendices using the CSS in section 3.
 3. Print to PDF using a headless browser.
 
@@ -146,7 +151,7 @@ Build the document directly with `python-docx` using the same visual style. Neve
 2. **Configure native Word styles.**
    - Set `Normal` to IBM Plex Sans, `9.5pt`, `#27272A`, justified, with `1.15` to `1.2` line spacing and `6pt` after paragraphs.
    - Use bold and `keep_with_next = True` for all three heading styles. Set `Heading 1` to `13pt` in `#18181B` without borders, `Heading 2` to `10.8pt` in `#52525B` and `Heading 3` to `9.8pt` in `#27272A`.
-   - Apply the bold rules from section 2 and French nonbreaking spaces (`\u00A0`) in Word runs.
+   - Apply the bold rules from section 2 and the typography from section 3 in Word runs. Use French nonbreaking spaces (`\u00A0`) only in French prose.
 3. **Create a native cover, contents and footer.**
    - Set `section.different_first_page_header_footer = True` and leave all page headers empty.
    - On page 1, add the title, subtitle and a native two-column document control table. Use `#F4F4F5` on the left, `#FFFFFF` on the right and `0.5pt` borders in `#D4D4D8`. Insert a page break.
@@ -158,18 +163,23 @@ Build the document directly with `python-docx` using the same visual style. Neve
    - Use uniform `#FFFFFF` data cells with `0.5pt` borders in `#D4D4D8`. Add `<w:cantSplit/>` to each row to prevent splitting across pages. Set `keep_with_next = True` on the preceding paragraph.
 5. **Add landscape diagram appendices.** Start a new section (`WD_SECTION.NEW_PAGE`), set `WD_ORIENT.LANDSCAPE`, swap `page_width` and `page_height` and use `12mm` margins. Fit each 300 DPI PNG to the available width.
 
-### Step 3 - Run six mandatory automated checks
+### Step 3 - Run seven automated checks
 
 Run these checks by script for each deliverable before visual review.
 
 1. **Dashes.** Require zero occurrences of `\u2014` and `\u2013` in visible HTML, PDF and DOCX text.
 2. **Markdown.** Require zero leaked `**` markers or backticks in visible HTML and DOCX text.
 3. **Formatting.** Check generated HTML for alternating row shading, `border-left` and `<hr>`. Verify uniform `#FFFFFF` data cell backgrounds in DOCX.
-4. **Fonts.** Check the PDF binary for `IBMPlexSans` as a sign that Chromium used the intended font. For DOCX, check local installation and explicitly report a missing font as described in step 2B.
+4. **Fonts.** Inspect the fonts used by PDF text on each page and their embedding status with `pdffonts` or a PDF library. Allow subset prefixes. Verify that IBM Plex Sans is used and embedded for the intended text. Investigate substitutions and missing glyphs. A font name in the file alone proves neither use nor embedding. For DOCX, check local installation and explicitly report a missing font as described in step 2B.
 5. **Pagination and structure.** Count PDF pages exactly, also excluding appendices where applicable, and compare with the target. For DOCX, verify `tblHeader`, `cantSplit` and the `PAGE` and `NUMPAGES` fields.
-6. **Anonymity when required.** Search extracted PDF and DOCX text case-insensitively for all forbidden terms. Require zero matches.
+6. **Anonymity when required.** Remove identifying information from the output, including author and last editor names, PDF document information and XMP, annotations, DOCX core and custom properties, comments and revision history. Check these fields and extracted text, including headers and footers, case-insensitively for forbidden terms. Require zero matches. Inspect diagrams and images for visible identifiers. If any area remains unverified, disclose it and do not claim full anonymity.
+7. **Content integrity.** Compare extracted text and table data from each final file against the source inventory. Account for line wrapping, repeated headers, localized formatting and approved changes. Reconcile missing or duplicated sections, rows, values, units and appendices with the source. Resolve unexplained differences before delivery.
 
-### Step 4 - Review every page visually
+### Step 4 - Review rendered pages
+
+Review every page of each requested PDF. For DOCX, export a temporary PDF from the actual Word file in a separate directory, even when a separately generated PDF exists. Stop at the first successful export. Allow one attempt per renderer per revision with a finite timeout. If Word hangs or fails, move on to LibreOffice if available. Clean up only the preview files and processes created for this task.
+
+If no DOCX preview can be inspected, complete the structural and content checks, disclose the limitation once at handoff and deliver the DOCX. Do not claim verified pagination or visual quality for that file. This exception never waives review of a requested PDF.
 
 1. Render each PDF page to PNG at 150 DPI using `pdftoppm -png -r 150`, `pypdfium2` or `fitz`.
 2. Inspect every page of the final deliverable. Pay particular attention to the cover, contents, dense tables, chapter breaks, last page and diagram appendices. Check for the following issues.
@@ -177,7 +187,7 @@ Run these checks by script for each deliverable before visual review.
    - Split table rows or headings stranded at the bottom of a page.
    - Rivers of white space in justified paragraphs.
    - Horizontal overflow or overlapping elements in tables and SVG diagrams.
-3. Correct the CSS or Markdown and regenerate until every page passes review.
+3. Fix defects in the source, CSS or Word layout. Regenerate affected files, repeat the checks and review the updated pages.
 
 ### When to consult the user
 
@@ -189,11 +199,11 @@ Pause for a brief decision only in these cases.
 
 ## 5. Completion and handoff
 
-The report is complete when all requested PDF and DOCX files exist at the expected paths, all six applicable checks pass and visual review confirms there are no orphaned pages, poor breaks, overflow or AI-style embellishments.
+The report is complete when all requested PDF and DOCX files exist at the expected paths, all applicable checks pass and every requested PDF and available DOCX preview passes visual review. Follow the fallback in step 4 for unavailable DOCX previews.
 
 Keep the handoff concise.
 
 1. Link to each generated file and give the exact page count for each PDF.
-2. Report all six check results, including PDF font embedding and local IBM Plex Sans availability for DOCX.
-3. Summarize the visual review, adjustments and remaining placeholders such as `[First name LAST NAME]`.
+2. Report all seven results, including PDF font embedding and local IBM Plex Sans availability for DOCX. Mark inapplicable checks explicitly.
+3. For DOCX, name the renderer or state that visual review was unavailable. Summarize the pages reviewed, adjustments and remaining placeholders such as `[First name LAST NAME]`.
 4. When delivering both formats, flag any missing local IBM Plex Sans installation. Remind the user to export the PDF again from Word after manual DOCX edits to keep pagination aligned.
